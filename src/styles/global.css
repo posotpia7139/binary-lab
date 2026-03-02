@@ -5,6 +5,12 @@
 	box-sizing: border-box;
 	margin: 0;
 	padding: 0;
+	/* 전반적인 텍스트 선택 및 드래그 방지 */
+	user-select: none;
+	-webkit-user-select: none;
+	-moz-user-select: none;
+	-ms-user-select: none;
+	-webkit-user-drag: none;
 }
 
 body {
@@ -14,4 +20,5 @@ body {
 	-webkit-font-smoothing: antialiased;
 	-moz-osx-font-smoothing: grayscale;
 	color: #eee;
+	cursor: default;
 }

@@ -30,7 +30,8 @@
 		height: clamp(45px, 12vw, 90px);
 		position: relative;
 		transform-style: preserve-3d;
-		transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+		/* 십진수 다이얼과 속도 및 곡선 통일 (400ms) */
+		transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
 	}
 
 	/* 1일 때 180도 회전 */
@@ -73,7 +74,8 @@
 		border-radius: 50%;
 		background: #222;
 		border: 1px solid #333;
-		transition: all 0.3s;
+		/* LED 반응 속도도 통일 */
+		transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
 	}
 
 	.led.active {

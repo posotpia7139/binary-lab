@@ -2,9 +2,12 @@
 
 <script>
 	import Bit from './Bit.svelte';
+	import Digit from './Digit.svelte';
 
 	/* 단일 상태 count (0 ~ 255) */
 	let count = 0;
+	let lastClickTime = 0;
+	const COOLDOWN = 450; 
 
 	/* count를 8비트 배열로 변환 [MSB, ..., LSB] */
 	$: bits = Array.from({ length: 8 }, (_, idx) => (count >> (7 - idx)) & 1);
@@ -17,17 +20,39 @@
 	];
 
 	function increment() {
+		const now = Date.now();
+		if (now - lastClickTime < COOLDOWN) return; 
+		lastClickTime = now;
 		if (count < 255) count += 1;
 	}
 
 	function decrement() {
+		const now = Date.now();
+		if (now - lastClickTime < COOLDOWN) return; 
+		lastClickTime = now;
 		if (count > 0) count -= 1;
 	}
 
 	function reset() {
 		count = 0;
 	}
+
+	/* 키보드 제어 핸들러 */
+	function handleKeydown(event) {
+		if (event.key === 'ArrowUp') {
+			event.preventDefault();
+			increment();
+		} else if (event.key === 'ArrowDown') {
+			event.preventDefault();
+			decrement();
+		} else if (event.key.toLowerCase() === 'r') {
+			event.preventDefault();
+			reset();
+		}
+	}
 </script>
+
+<svelte:window on:keydown={handleKeydown} />
 
 <div class="lab-workspace">
 	<div class="panel">
@@ -36,23 +61,15 @@
 		</header>
 
 		<div class="display-group">
-			<span class="label">DECIMAL VALUE</span>
-			<!-- 10진수 아날로그 다이얼 표시 -->
+			<!-- 10진수 아날로그 다이얼 표시 (개별 컴포넌트로 분리) -->
 			<div class="decimal-box">
-				{#each digits as digit, i}
-					<div class="digit-window">
-						<div class="digit-strip" style="transform: translateY(-{digit * 10}%)">
-							{#each Array(10) as _, n}
-								<div class="digit-number">{n}</div>
-							{/each}
-						</div>
-					</div>
+				{#each digits as digit, i (i)}
+					<Digit value={digit} />
 				{/each}
 			</div>
 		</div>
 
 		<div class="rack-container">
-			<span class="label rack-label">8-BIT BINARY REGISTER</span>
 			<div class="bit-rack">
 				<!-- 8개의 비트 컴포넌트 렌더링 -->
 				{#each bits as bitValue, i (i)}
@@ -107,7 +124,7 @@
 
 	.panel-header h1 {
 		font-family: 'Roboto Mono', monospace;
-		letter-spacing: 0.8rem;
+		letter-spacing: 0.2rem;
 		color: #ff4500;
 		text-shadow: 0 0 20px rgba(255, 69, 0, 0.5);
 		font-size: 2.5rem;
@@ -158,26 +175,33 @@
 		display: flex;
 		justify-content: center;
 		overflow: hidden;
-		height: 1.1em;
+		/* 높이를 폰트 크기와 정확히 일치시킴 */
+		height: 1em;
 	}
 
 	.digit-window {
-		height: 1.1em;
+		height: 1em;
 		overflow: hidden;
 		position: relative;
+		/* 자간을 0.6em으로 미세 조정 */
+		width: 0.6em;
 	}
 
 	.digit-strip {
 		display: flex;
 		flex-direction: column;
+		width: 100%;
 		transition: transform 0.6s cubic-bezier(0.45, 0.05, 0.55, 0.95);
 	}
 
 	.digit-number {
-		height: 1.1em;
+		height: 1em;
+		width: 100%;
 		display: flex;
 		justify-content: center;
 		align-items: center;
+		/* 텍스트가 윈도우 중앙에 오도록 강제 */
+		line-height: 1;
 	}
 
 	.bit-rack {
@@ -280,7 +304,6 @@
 		width: 100%;
 		max-width: 220px; /* 조이스틱 2개(200px) + 간격(20px) 합계에 맞춤 */
 		text-align: center;
-		margin-bottom: 20px;
 	}
 
 	.reset-switch:hover {
